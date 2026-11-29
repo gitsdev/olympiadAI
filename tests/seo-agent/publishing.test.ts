@@ -161,3 +161,21 @@ describe("image validation", () => {
     expect(looksLikeImage(new Uint8Array(Buffer.from("<svg onload=alert(1)>")), "image/png")).toBe(false);
   });
 });
+
+describe("publishModeFor (autopilot articles under a manual-approval site setting)", () => {
+  it("uses strict auto-publish checks for an unapproved autopilot article, so it can publish without a person", async () => {
+    const { publishModeFor } = await import("@/lib/seo-agent/publishing/publisher");
+    const mode = publishModeFor({ publish_authorization: "AUTO_PUBLISH", approved_at: null }, "MANUAL_APPROVAL");
+    expect(mode).toBe("AUTO_PUBLISH");
+    // …and those strict checks pass a clean, unapproved article.
+    expect(validateForPublish({ ...ok, approvedAt: null, approvedBy: null }, { ...ctx, mode }).errors).toEqual([]);
+  });
+
+  it("keeps the site setting for everything else", async () => {
+    const { publishModeFor } = await import("@/lib/seo-agent/publishing/publisher");
+    expect(publishModeFor({ publish_authorization: "MANUAL_APPROVAL", approved_at: "2026-11-28T10:00:00Z" }, "MANUAL_APPROVAL")).toBe("MANUAL_APPROVAL");
+    expect(publishModeFor({ publish_authorization: null, approved_at: null }, "MANUAL_APPROVAL")).toBe("MANUAL_APPROVAL");
+    // An article a person approved isn't treated as autopilot even if it was auto-scheduled first.
+    expect(publishModeFor({ publish_authorization: "AUTO_PUBLISH", approved_at: "2026-11-28T10:00:00Z" }, "MANUAL_APPROVAL")).toBe("MANUAL_APPROVAL");
+  });
+});

@@ -325,6 +325,11 @@ describe("migration 026 (autopilot, keyword sync, site audit)", () => {
     await db.exec("insert into seo_ai_usage (provider, model, budget_scope, estimated_cost) values ('anthropic', 'claude-haiku-5-5', 'AUTOPILOT', 0.01)");
   });
 
+  it("lets an autopilot article be scheduled and published with no approver", async () => {
+    await db.exec(`insert into seo_articles (title, status, publish_authorization, scheduled_for) values ('autopilot post', 'SCHEDULED', 'AUTO_PUBLISH', now())`);
+    await db.exec(`update seo_articles set status = 'PUBLISHED', published_at = now() where title = 'autopilot post'`);
+  });
+
   it("lets only platform admins read or write site audits", async () => {
     // Supabase grants table access to authenticated by default; the RLS policy is what restricts it.
     await db.exec("grant select, insert, update, delete on seo_site_audits to authenticated");

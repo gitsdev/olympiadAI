@@ -41,3 +41,9 @@ export const CRON_BUDGET_MS = 280_000;
 /** Don't start the SEO check / link suggestions after this much of the budget is used. */
 export const SEO_CHECK_CUTOFF_MS = 190_000;
 export const LINKS_CUTOFF_MS = 240_000;
+/** Autopilot: no new keyword-analysis batch (~50 s each on Haiku) after this. */
+export const ANALYSIS_CUTOFF_MS = 80_000;
+/** Autopilot: don't start planning + writing (~45–60 s) after this, so the SEO check still fits before its cutoff. */
+export const WRITE_CUTOFF_MS = 130_000;
+/** Autopilot: try a second topic only if the first finished by now. */
+export const SECOND_ATTEMPT_CUTOFF_MS = 130_000;

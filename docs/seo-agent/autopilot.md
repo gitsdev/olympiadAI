@@ -7,12 +7,22 @@ One switch on the **SEO Agent dashboard** (Automation card → **Autopilot on/of
 The `daily-article` cron (`30 14 * * *` UTC ≈ 20:00 IST) calls `prepareTomorrowsArticle()` in `src/lib/seo-agent/cron/jobs.ts`:
 
 1. **Sync keywords** from `/admin/seo` (`src/lib/admin/seo-data.ts` → `seo_keywords`, `source = 'ADMIN_SEO'`). Only new keywords are added. Existing rows are never overwritten, so edits, pauses and archives made in the SEO Agent stick. Deleting a synced keyword archives it instead, so the next sync doesn't bring it back.
-2. **Pick a topic:** the oldest open new-article recommendation. If none is open, analyse up to 10 unclustered keywords (high priority first). That creates **clusters** and **content opportunities**.
+2. **Pick a topic** (`cron/topic-picker.ts`). **High-priority keywords come first, then medium, then low:**
+   1. Use the best open new-article recommendation, by keyword priority and then by least overlap (none, low or **medium** overlap is accepted, high is not). If a waiting, unanalysed keyword has a higher priority than the best recommendation, analyse that keyword first.
+   2. Otherwise, analyse the next 10 unclustered keywords, high priority first. That creates **clusters** and **content opportunities**. If a batch gives nothing usable (for example, every idea is "update an existing post"), analyse the next batch, up to 3 per run while there's time.
+   3. When no new topic is left, **reuse** an earlier cluster. Keywords that were already used are fine. It skips clusters written about in the last 14 days, then takes the highest priority and the least recently written. The planner is told the existing titles and asked for a clearly different angle.
 3. **Plan** the article for tomorrow at the default publish time.
 4. **Write** it.
 5. **Cover image:** a branded 1200×630 PNG with the title, category, class and subject (`cover-image.tsx`, rendered with `next/og`, no AI and no cost). It is stored in the `blog-images` bucket and used as the post's hero and share image.
 6. **SEO check** (deterministic checks plus AI review).
-7. **Quality gate:** the strict auto-publish checklist runs (no critical SEO issues, no duplicates, valid links, image and meta). If everything passes, the article is **Scheduled** with `publish_authorization = AUTO_PUBLISH`, and the `publish-scheduled` cron (~10:00 IST) publishes it. If anything fails, it goes to **Review required** for you.
+7. **Quality gate:** the strict auto-publish checklist runs (no critical SEO issues, no duplicates, valid links, image and meta). If everything passes, the article is **Scheduled** with `publish_authorization = AUTO_PUBLISH`, and the `publish-scheduled` cron (~10:00 IST) publishes it. If anything fails, it goes to **Review required** for you, and the run **tries a second topic** if there's time.
+
+## An article every day
+
+- **Evening run** (~20:00 IST): prepares tomorrow's article as above, with up to two topics.
+- **Morning safety net** (~10:15 IST, the `publish-scheduled` cron): after publishing what's due, if today has **no article published or scheduled** (no SEO-agent article and no `/admin/blog` post), it writes one now with the same steps and publishes it straight away.
+- The day counts as covered only once an article is actually scheduled or published. A failed draft doesn't count, so the next run tries again.
+- It stops only if there are no keywords or clusters at all, if the daily budget is used up, or if a run is out of time. Each reason is logged on Agent Tasks.
 
 The autopilot uses strict auto-publish checks even when the global publishing mode in Settings is Manual approval. Articles you create or run by hand still follow the global mode.
 

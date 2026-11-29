@@ -3,7 +3,7 @@
 
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyBearer } from "@/lib/seo-agent/publishing/auth";
-import { publishDueArticles, runCronJob } from "@/lib/seo-agent/cron/jobs";
+import { catchUpTodaysArticle, publishDueArticles, runCronJob } from "@/lib/seo-agent/cron/jobs";
 import { seoLog } from "@/lib/seo-agent/logger";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,14 @@ export async function GET(request: Request) {
     return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
   const db = createServiceClient();
-  const result = await runCronJob(db, "publish-scheduled", () => publishDueArticles(db, { createdBy: null, triggeredBy: "CRON" }));
+  const actor = { createdBy: null, triggeredBy: "CRON" as const };
+  const publish = await runCronJob(db, "publish-scheduled", () => publishDueArticles(db, actor));
+  // Autopilot safety net: if today still has no article (last night's run didn't produce one), write one now…
+  const catchUp = await runCronJob(db, "catch-up-today", () => catchUpTodaysArticle(db, actor));
+  // …and publish it straight away.
+  const publishAgain = catchUp.details?.status === "SCHEDULED"
+    ? await runCronJob(db, "publish-scheduled", () => publishDueArticles(db, actor))
+    : null;
   // 200 even on job failure: the failure is logged, and the next scheduled run continues normally.
-  return Response.json(result);
+  return Response.json({ ok: publish.ok && catchUp.ok && (publishAgain?.ok ?? true), publish, catchUp, publishAgain });
 }

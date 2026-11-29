@@ -4,7 +4,7 @@ Three Vercel Cron jobs, defined in [`vercel.json`](../../vercel.json). No n8n or
 
 | Job | Route | Schedule (UTC) | In IST | What it does |
 |---|---|---|---|---|
-| Scheduled publishing | `GET /api/cron/publish-scheduled` | `30 4 * * *` | ~10:00 | Publishes every `SCHEDULED` article whose time has come (up to 10 per run) through the normal publisher, which re-runs every check. |
+| Scheduled publishing | `GET /api/cron/publish-scheduled` | `30 4 * * *` | ~10:00 | Publishes every `SCHEDULED` article whose time has come (up to 10 per run) through the normal publisher, which re-runs every check. With the autopilot on, if today still has no article it writes one and publishes it right away (see [autopilot.md](autopilot.md)). |
 | Tomorrow's article | `GET /api/cron/daily-article` | `30 14 * * *` | ~20:00 | When the **autopilot** is on: prepares tomorrow's article (below and [autopilot.md](autopilot.md)), then runs scheduled publishing again. Does nothing while it's off. |
 | Backlink checks | `GET /api/cron/backlinks` | `0 3 * * *` | ~08:30 | On the day set in Settings → Backlink checking (default weekly, Mondays), rechecks up to 25 tracked backlinks. See [backlinks.md](backlinks.md). |
 
