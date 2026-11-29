@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Clock, CircleCheck, ArrowRight, Trophy } from "lucide-react";
 import { OABadge } from "@/components/ui";
 import { categoryTone } from "@/lib/blog";
+import { isGeneratedCover } from "@/lib/blog-covers";
 import type { BlogPostRow } from "@/types/database";
 
 type FeaturedData = Pick<
@@ -19,6 +20,7 @@ function monthYear(iso: string | null): string {
 }
 
 export function FeaturedPost({ post }: { post: FeaturedData }) {
+  const generated = isGeneratedCover(post.cover_image_url);
   return (
     <article
       className="group relative bg-[var(--surface)] rounded-[var(--r-2xl)] border shadow-[var(--shadow-sm)] overflow-hidden transition-all duration-300 hover:shadow-[var(--shadow-lg)]"
@@ -78,14 +80,18 @@ export function FeaturedPost({ post }: { post: FeaturedData }) {
         </div>
 
         {/* Visual panel */}
-        <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-full order-first lg:order-last" style={{ background: "var(--fill-100)" }}>
+        <div
+          className="lg:col-span-5 relative min-h-[240px] lg:min-h-full order-first lg:order-last"
+          // Generated covers carry their title as text, so they're shown whole (not cropped) on their own background colour.
+          style={{ background: generated ? "#172554" : "var(--fill-100)" }}
+        >
           {post.cover_image_url ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={post.cover_image_url}
                 alt={post.cover_image_alt ?? post.title}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className={`absolute inset-0 w-full h-full ${generated ? "object-contain" : "object-cover"} transition-transform duration-500 group-hover:scale-105`}
               />
               <div className="absolute inset-0" style={{ background: "linear-gradient(to top, oklch(0.23 0.02 264 / 0.22), transparent 55%)" }} />
             </>

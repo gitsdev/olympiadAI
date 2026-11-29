@@ -8,6 +8,8 @@ import { asBlogPosts, asBlogPost } from "@/lib/supabase/types-helper";
 import { slugify } from "@/lib/slug";
 import { readingMinutes } from "@/lib/blog";
 import type { BlogBoard, BlogCategory, BlogStatus } from "@/types/database";
+import { storeGeneratedCover } from "@/lib/seo-agent/publishing/publisher";
+import { inferClassAndSubject } from "@/lib/seo-agent/keywords";
 
 // Static child segments under /blog must never be shadowed by a post slug.
 const RESERVED_SLUGS = new Set(["category", "affiliate-disclosure", "feed.xml", "feed", "rss.xml"]);
@@ -109,13 +111,33 @@ export async function savePost(input: BlogPostInput): Promise<{ ok: true; slug: 
       ? existing.slug
       : await uniqueSlug(service, input.title, input.id);
 
+  // Every published post gets at least one picture: a branded cover if none was given.
+  let coverUrl = input.cover_image_url?.trim() || null;
+  let coverAlt = input.cover_image_alt?.trim() || null;
+  if (!coverUrl && input.status === "published") {
+    try {
+      const { subject, targetClass } = inferClassAndSubject(`${input.title} ${input.tags.join(" ")}`);
+      const cover = await storeGeneratedCover(service, `blog-${slug}`, {
+        title: input.title.trim(),
+        category: input.category,
+        targetClass: input.class_levels.length === 1 ? input.class_levels[0] : targetClass,
+        subject,
+      });
+      coverUrl = cover.url;
+      coverAlt = coverAlt ?? cover.alt;
+    } catch (err) {
+      // A cover is nice to have; never block saving the post over it.
+      console.error("[blog] cover generation failed", err);
+    }
+  }
+
   const fields = {
     slug,
     title: input.title.trim(),
     excerpt: input.excerpt.trim(),
     content: input.content,
-    cover_image_url: input.cover_image_url?.trim() || null,
-    cover_image_alt: input.cover_image_alt?.trim() || null,
+    cover_image_url: coverUrl,
+    cover_image_alt: coverUrl ? coverAlt : null,
     category: input.category,
     board: input.board,
     class_levels: input.class_levels,

@@ -8,6 +8,8 @@ import { ImageResponse } from "next/og";
 
 export const COVER_WIDTH = 1200;
 export const COVER_HEIGHT = 630;
+/** Height cropped off the top and the bottom when the blog hero shows the cover at 21:9. */
+export const HERO_CROP_PX = Math.ceil((COVER_HEIGHT - COVER_WIDTH * (9 / 21)) / 2);
 
 // public/assets/logo-mark.svg, inlined so the renderer doesn't depend on
 // reading files from the deployment.
@@ -58,7 +60,9 @@ export async function renderCoverImage(input: CoverInput): Promise<Uint8Array> {
     (
       <div style={{
         width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between",
-        padding: "56px 64px", color: "white", position: "relative",
+        // The blog page shows covers cropped to 21:9 (1200×514 of 630), losing ~58 px top and bottom,
+        // so everything sits inside that band. Shared previews show the full 1200×630.
+        padding: `${HERO_CROP_PX + 36}px 64px`, color: "white", position: "relative",
         backgroundImage: `linear-gradient(135deg, ${BRAND.deep} 0%, ${BRAND.blue} 58%, ${BRAND.bright} 100%)`,
       }}>
         {/* Decorative diamond, echoing the logo mark */}

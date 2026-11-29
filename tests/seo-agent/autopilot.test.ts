@@ -206,3 +206,19 @@ describe("cover image text", () => {
     expect(coverAltText({ title: "IMO tips for Class 5" })).toBe("IMO tips for Class 5: OlympiadIQ blog cover");
   });
 });
+
+describe("generated covers on the blog", () => {
+  it("are recognised by their storage folder (so the page skips the caption overlay)", async () => {
+    const { isGeneratedCover } = await import("@/lib/blog-covers");
+    expect(isGeneratedCover("https://x.supabase.co/storage/v1/object/public/blog-images/covers/blog-imo/1.png")).toBe(true);
+    expect(isGeneratedCover("https://x.supabase.co/storage/v1/object/public/blog-images/seo/abc/1.png")).toBe(false);
+    expect(isGeneratedCover("https://m.media-amazon.com/images/book.jpg")).toBe(false);
+    expect(isGeneratedCover(null)).toBe(false);
+  });
+
+  it("keep their content inside the band the 21:9 blog hero shows", async () => {
+    const { HERO_CROP_PX, COVER_HEIGHT, COVER_WIDTH } = await import("@/lib/seo-agent/cover-image");
+    expect(HERO_CROP_PX).toBe(Math.ceil((COVER_HEIGHT - COVER_WIDTH * 9 / 21) / 2)); // 58 px
+    expect(HERO_CROP_PX).toBeLessThan(60);
+  });
+});

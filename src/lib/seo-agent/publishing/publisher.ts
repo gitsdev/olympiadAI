@@ -24,7 +24,8 @@ import { supabaseTaskStore } from "../agents/task-store";
 import type { SeoAnalysis } from "../agents/seo-analyst";
 import type { PublishingMode } from "../constants";
 import { articleHtmlToBlogMarkdown } from "./markdown";
-import { coverAltText, renderCoverImage } from "../cover-image";
+import { coverAltText, renderCoverImage, type CoverInput } from "../cover-image";
+import { GENERATED_COVER_FOLDER } from "@/lib/blog-covers";
 import {
   canTransition, textSimilarity, validateForPublish,
   type PublishCandidate, type PublishValidation, type ValidationIssue,
@@ -106,13 +107,13 @@ function bucketPrefix(db: SupabaseClient): string {
   return db.storage.from(IMAGE_BUCKET).getPublicUrl("").data.publicUrl;
 }
 
-/** Stores image bytes in the blog-images bucket and returns the public URL. */
-export async function storeImage(db: SupabaseClient, articleId: string, bytes: Uint8Array, mime: string): Promise<string> {
+/** Stores image bytes in the blog-images bucket and returns the public URL. `folder` defaults to seo/<articleId>. */
+export async function storeImage(db: SupabaseClient, articleId: string, bytes: Uint8Array, mime: string, folder = `seo/${articleId}`): Promise<string> {
   const ext = IMAGE_TYPES[mime];
   if (!ext) throw new Error("Only JPEG, PNG or WebP images are allowed.");
   if (bytes.byteLength > MAX_IMAGE_BYTES) throw new Error("Images must be 5 MB or smaller.");
   if (!looksLikeImage(bytes, mime)) throw new Error("The file content doesn't match its image type.");
-  const path = `seo/${articleId}/${Date.now()}.${ext}`;
+  const path = `${folder}/${Date.now()}.${ext}`;
   const { error } = await db.storage.from(IMAGE_BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
   if (error) throw new Error(`Image upload failed: ${error.message}`);
   return db.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
@@ -136,13 +137,22 @@ export async function ensureCoverImage(
 ): Promise<{ url: string; alt: string; generated: boolean }> {
   if (a.featured_image_url) return { url: a.featured_image_url, alt: a.featured_image_alt?.trim() || coverAltText(a), generated: false };
   const { targetClass, subject } = inferClassAndSubject(`${a.primary_keyword ?? ""} ${a.title}`);
-  const bytes = await renderCoverImage({ title: a.title, category: a.category, targetClass, subject });
-  const url = await storeImage(db, a.id, bytes, "image/png");
-  const alt = coverAltText(a);
+  const { url, alt } = await storeGeneratedCover(db, `seo-${a.id}`, { title: a.title, category: a.category, targetClass, subject });
   const { error } = await db.from("seo_articles").update({ featured_image_url: url, featured_image_alt: alt }).eq("id", a.id);
   throwIfDbError(error, "Saving cover image");
-  seoLog.info("cover.generated", { articleId: a.id, bytes: bytes.byteLength });
   return { url, alt, generated: true };
+}
+
+/**
+ * Renders a branded cover and stores it under covers/<key>/ in the
+ * blog-images bucket (the blog page recognises that folder; see
+ * lib/blog-covers.ts). Used for SEO articles and /admin/blog posts.
+ */
+export async function storeGeneratedCover(db: SupabaseClient, key: string, input: CoverInput): Promise<{ url: string; alt: string }> {
+  const bytes = await renderCoverImage(input);
+  const url = await storeImage(db, key, bytes, "image/png", `${GENERATED_COVER_FOLDER}/${key}`);
+  seoLog.info("cover.generated", { key, bytes: bytes.byteLength });
+  return { url, alt: coverAltText(input) };
 }
 
 /** Strict checks for autopilot articles, whatever the global publishing mode is. */

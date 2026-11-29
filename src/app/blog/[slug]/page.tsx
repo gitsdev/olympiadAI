@@ -14,6 +14,7 @@ import { ArticleFeedback } from "@/components/blog/ArticleFeedback";
 import { ArticleSidebar } from "@/components/blog/ArticleSidebar";
 import { AFFILIATE_PRICE_DISCLAIMER, categorySlug, categoryTone, classRangeLabel, SITE_URL } from "@/lib/blog";
 import { buildToc } from "@/lib/blog-toc";
+import { isGeneratedCover } from "@/lib/blog-covers";
 import { getPostBySlug, getPublishedPosts, getRelatedPosts } from "@/lib/blog-data";
 
 export const revalidate = 600;
@@ -179,7 +180,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               className="w-full object-cover"
               style={{ aspectRatio: "21 / 9" }}
             />
-            {post.cover_image_alt && (
+            {/* Generated covers already show the title, so they get no caption overlay. */}
+            {post.cover_image_alt && !isGeneratedCover(post.cover_image_url) && (
               <>
                 <div className="absolute inset-0" style={{ background: "linear-gradient(to top, oklch(0.23 0.02 264 / 0.6), transparent 55%)" }} />
                 <figcaption className="absolute bottom-3 left-4 right-4 text-[12px] italic text-white/90">
