@@ -13,4 +13,5 @@ export const FEATURE_LABELS: Record<string, string> = {
   friend_battle: "Battle with Friends",
   brain_booster: "Brain Booster",
   question_paper_solver: "Question Paper Solver",
+  question_creator: "Question Creator (per 10 questions)",
 };

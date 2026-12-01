@@ -1,0 +1,20 @@
+/* Question Creator — small shared utility classes (tokens from globals.css). */
+.qc-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; min-height: 32px;
+  border: 1px solid var(--line-300); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink-700);
+  font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition: background 140ms, border-color 140ms;
+}
+.qc-chip:hover:not(:disabled) { background: var(--cobalt-50); border-color: var(--cobalt-400); }
+.qc-chip:disabled { opacity: 0.55; cursor: not-allowed; }
+.qc-chip[aria-pressed="true"] { background: var(--cobalt-50); border-color: var(--cobalt-400); color: var(--ink-900); }
+.qc-chip-danger:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+.qc-input {
+  width: 100%; min-height: 38px; padding: 7px 10px;
+  border: 1px solid var(--line-300); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink-900); font-size: 14px;
+}
+.qc-input:focus { outline: 2px solid var(--cobalt-400); outline-offset: 0; }
+.qc-label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-muted); margin-bottom: 6px; }

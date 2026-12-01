@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Play, Sparkles, Check, Flame, Target, ChevronRight, Zap, Swords } from "lucide-react";
+import { Play, Sparkles, Check, Flame, Target, ChevronRight, Zap, Swords, FilePlus2 } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { OAButton, OABadge, OACard, OAProgressBar, OARing, OASubjectDot, type Subject } from "@/components/ui";
 import type { Tables, StudyPlanItem, StudentBattleStatsRow } from "@/types/database";
@@ -144,6 +144,20 @@ export default function DashboardClient({ student, plan, weakTopics, battleStats
                   day streak{student.streak_days > 0 ? " · keep it going" : " · start today"}
                 </span>
               </div>
+            </OACard>
+
+            {/* Question Creator */}
+            <OACard style={{ padding: "16px 18px" }}>
+              <div className="flex items-center gap-1.5 mb-2">
+                <FilePlus2 size={17} style={{ color: "var(--brand)" }} />
+                <h3 className="font-bold text-[16px]" style={{ fontFamily: "var(--font-display)" }}>Question Creator</h3>
+              </div>
+              <p className="text-[13px] mb-3" style={{ color: "var(--fg-muted)" }}>
+                Upload any study material and let AI create customised practice questions for you.
+              </p>
+              <Link href="/question-creator">
+                <OAButton variant="soft" size="sm" className="w-full justify-center">Create Questions</OAButton>
+              </Link>
             </OACard>
 
             {/* Olympiad Battle */}
