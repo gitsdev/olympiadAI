@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  Sparkles, PencilLine, Target, BarChart2, Route, Trophy,
+  Sparkles,
   ArrowRight, Play, Check, CircleCheck, Star, Users,
   BookOpen, Sigma, FlaskConical, Globe2, ShieldCheck,
   Brain, Gauge, Eye, Bot, Flame, Upload, ScanText, FileCheck2, ArrowDown, Coins,
@@ -9,6 +9,7 @@ import { OAButton, OACard, OARing, OASubjectDot, OAAvatar, SUBJECT_COLORS, type 
 import { MIN_PURCHASE_CREDITS, WELCOME_CREDITS } from "@/lib/credits/constants";
 import { getPublicFeaturePricing } from "@/lib/credits/public-pricing";
 import { AnswerMock, PaperMock } from "@/components/marketing/SolverMocks";
+import { PopularTools } from "@/components/marketing/PopularTools";
 import { MktNav } from "./MktNav";
 import { Footer } from "./Footer";
 
@@ -151,51 +152,6 @@ function Hero() {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ── Features ────────────────────────────────────────────────────────── */
-const FEATURES = [
-  { id: "ai-tutor", Icon: Sparkles,   title: "AI Tutor (RAG)",      desc: "Ask anything. The tutor retrieves your syllabus knowledge first, then explains — never guesses from memory." },
-  { Icon: PencilLine, title: "Fresh practice, every time",  desc: "Original questions generated per concept: MCQ, HOTS, reasoning, and true Olympiad-style problems." },
-  { Icon: Target,     title: "Adaptive mock tests", desc: "Difficulty adjusts to your answers in real time to pinpoint your true mastery level." },
-  { Icon: BarChart2,  title: "Weakness detection",  desc: "Every wrong answer, slow response, and skip becomes a precise, fixable focus area." },
-  { Icon: Route,      title: "Personalized plans",  desc: "Daily, weekly, and monthly plans built from your knowledge graph — and re-built as you improve." },
-  { Icon: Trophy,     title: "Readiness & rank",    desc: "A 0–100 readiness score, predicted percentile, and award probability from real platform data." },
-];
-
-function Features() {
-  return (
-    <section id="platform" className="scroll-mt-20 py-12 sm:py-20 px-5 sm:px-8" style={{ background: "var(--paper)" }}>
-      <div className="max-w-[1160px] mx-auto">
-        <SectionHead
-          eyebrow="The platform"
-          title="Six engines. One coach."
-          sub="OlympiadIQ stores knowledge, not content — discovering, structuring, and teaching from a living knowledge graph of the curriculum."
-        />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {FEATURES.map(({ id, Icon, title, desc }) => (
-            <OACard key={title} id={id} hover className="scroll-mt-20" style={{ padding: "22px 22px 24px" }}>
-              <div
-                className="w-11 h-11 rounded-[var(--r-md)] flex items-center justify-center mb-4"
-                style={{ background: "var(--cobalt-50)" }}
-              >
-                <Icon size={22} style={{ color: "var(--brand)" }} />
-              </div>
-              <h3
-                className="font-bold text-[19px] mb-2 tracking-tight"
-                style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.01em" }}
-              >
-                {title}
-              </h3>
-              <p className="text-[14.5px] leading-[1.6]" style={{ color: "var(--ink-700)" }}>
-                {desc}
-              </p>
-            </OACard>
-          ))}
         </div>
       </div>
     </section>
@@ -817,7 +773,7 @@ export default function MarketingPage() {
     <div style={{ background: "var(--paper)" }}>
       <MktNav />
       <Hero />
-      <Features />
+      <PopularTools />
       <Subjects />
       <SolverPromo />
       <BattlePromo />
